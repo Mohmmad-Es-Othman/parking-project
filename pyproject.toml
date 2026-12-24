@@ -1,0 +1,17 @@
+[tool.ruff]
+line-length = 88                 # same as Black, the common default
+target-version = "py310"         # oldest Python we support
+extend-exclude = ["old"]         # old/ is reference code, not maintained
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors (style problems)
+    "W",    # pycodestyle warnings (whitespace)
+    "F",    # Pyflakes (unused imports, undefined names)
+    "I",    # isort (import order)
+    "B",    # flake8-bugbear (likely bugs)
+    "UP",   # pyupgrade (older syntax that has a newer form)
+]
+
+[tool.ruff.format]
+quote-style = "double"
