@@ -1,6 +1,8 @@
-import pytest
-from slot import Slot
 import random
+
+import pytest
+
+from slot import Slot
 
 
 def test_failed_booking_changes_nothing():
