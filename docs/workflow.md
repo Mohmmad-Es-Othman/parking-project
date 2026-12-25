@@ -42,6 +42,13 @@ Planned, not built yet: coverage threshold (`--cov-fail-under=95`), weekly
 mutation testing (`mutmut`), the code reviewer (model B or Copilot).
 
 ## Diagram
+Full picture: who gives the models their information, every step, and how to
+see which test failed.
+
+![Spec to merge workflow](images/spec-to-merge.png)
+
+Short version, which GitHub draws from the text below:
+
 ```mermaid
 flowchart TD
     S["1. You: spec.md"] --> BR["2. You: feature branch"]
