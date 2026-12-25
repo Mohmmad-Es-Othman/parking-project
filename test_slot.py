@@ -209,3 +209,70 @@ def test_matches_simple_loop_on_random_slots():
             expected_after = min([c for c in busy if c > t], default=cells)
             assert s.nearest_busy_before(t) == expected_before
             assert s.nearest_busy_after(t) == expected_after
+
+
+# ---- gaps(start, end): free cells around a window, and its free block ----
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "expected"),
+    [
+        (3, 4, (0, 0, 2)),  # between busy 2 and 5: fills the block edge to edge
+        (0, 0, (0, 1, 2)),  # virtual busy -1 before; cell 1 left free before 2
+        (1, 1, (1, 0, 2)),  # cell 0 left free; busy 2 right after
+        (6, 6, (0, 1, 2)),  # busy 5 before; cell 7 left free before virtual 8
+        (6, 7, (0, 0, 2)),  # busy 5 before, virtual 8 after: edge to edge
+    ],
+)
+def test_gaps_on_pdf_slot(pdf_slot, start, end, expected):
+    assert pdf_slot.gaps(start, end) == expected
+
+
+def test_gaps_on_empty_slot_use_virtual_cells():
+    s = Slot(8)
+    # before = -1, after = 8: gap_before = 2-(-1)-1 = 2, gap_after = 8-4-1 = 3,
+    # block = 8-(-1)-1 = 8
+    assert s.gaps(2, 4) == (2, 3, 8)
+
+
+def test_gaps_of_whole_empty_slot():
+    assert Slot(8).gaps(0, 7) == (0, 0, 8)
+
+
+@pytest.mark.parametrize(("start", "end"), [(1, 3), (2, 2)])
+def test_gaps_reject_a_busy_window(pdf_slot, start, end):
+    with pytest.raises(ValueError, match="window not free"):
+        pdf_slot.gaps(start, end)
+
+
+@pytest.mark.parametrize(("start", "end"), [(5, 3), (-1, 0), (7, 8)])
+def test_gaps_reject_an_invalid_window(pdf_slot, start, end):
+    with pytest.raises(ValueError, match="invalid time range"):
+        pdf_slot.gaps(start, end)
+
+
+def test_gaps_do_not_change_the_slot(pdf_slot):
+    pdf_slot.gaps(3, 4)
+    assert pdf_slot.bits == 36  # still cells 2 and 5 only
+
+
+def test_gaps_match_simple_loop_on_random_slots():
+    rng = random.Random(1)  # fixed seed: same slots on every run
+    for _ in range(300):
+        cells = rng.randint(1, 30)
+        s = Slot(cells)
+        for c in range(cells):
+            if rng.random() < 0.4:
+                s.book(c, c)
+        for start in range(cells):
+            for end in range(start, cells):
+                if not s.is_free(start, end):
+                    continue
+                left = start  # walk left while the cell before is free
+                while left > 0 and s.is_free(left - 1, left - 1):
+                    left -= 1
+                right = end  # walk right while the cell after is free
+                while right < cells - 1 and s.is_free(right + 1, right + 1):
+                    right += 1
+                expected = (start - left, right - end, right - left + 1)
+                assert s.gaps(start, end) == expected

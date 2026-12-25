@@ -40,3 +40,10 @@ class Slot:
             return self.cells
         lowest = above & -above  # keep only the lowest set bit
         return t + lowest.bit_length()  # (t + 1) + (bit_length - 1)
+
+    def gaps(self, start, end):  # (gap_before, gap_after, block) of a free window
+        if not self.is_free(start, end):  # is_free also rejects an invalid range
+            raise ValueError("window not free")
+        before = self.nearest_busy_before(start)  # -1 if none
+        after = self.nearest_busy_after(end)  # cells if none
+        return start - before - 1, after - end - 1, after - before - 1
