@@ -24,5 +24,15 @@ jobs:
       - name: Check formatting
         run: ruff format --check .
 
-      - name: Run tests
-        run: python -m pytest -v
+      # Two steps, so the Checks page shows at a glance whose tests failed.
+      - name: Tests by the code author
+        run: python -m pytest -v --ignore=tests/blind
+
+      - name: Blind tests (written from the spec only)
+        if: always()             # run even if the step above failed
+        run: |
+          if [ -d tests/blind ]; then
+            python -m pytest -v tests/blind
+          else
+            echo "No blind tests yet (tests/blind does not exist)."
+          fi
